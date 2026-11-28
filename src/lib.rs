@@ -129,7 +129,10 @@ pub fn build_repository_with<V: RepositoryValidator>(
         return Err("too many configurations".to_string());
     }
 
-    let stage_dir = create_unique_staging_dir(root)?;
+    let dist_dir = root.join("dist");
+    fs::create_dir_all(&dist_dir)
+        .map_err(|error| format!("failed to create {}: {error}", dist_dir.display()))?;
+    let stage_dir = create_unique_staging_dir(&dist_dir)?;
     let stage_packages_dir = stage_dir.join("packages");
     fs::create_dir(&stage_packages_dir)
         .map_err(|error| format!("failed to create staging packages directory: {error}"))?;
@@ -327,10 +330,10 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
     hex
 }
 
-fn create_unique_staging_dir(root: &Path) -> Result<PathBuf, String> {
+fn create_unique_staging_dir(parent: &Path) -> Result<PathBuf, String> {
     for _ in 0..10_000 {
         let seq = STAGE_COUNTER.fetch_add(1, Ordering::Relaxed);
-        let candidate = root.join(format!(".dist-stage-{}-{seq}", std::process::id()));
+        let candidate = parent.join(format!(".dist-stage-{}-{seq}", std::process::id()));
         match fs::create_dir(&candidate) {
             Ok(()) => return Ok(candidate),
             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
@@ -355,7 +358,28 @@ fn allocate_unique_sibling_path(parent: &Path, prefix: &str) -> PathBuf {
     }
 }
 
+fn acquire_publish_lock(root: &Path) -> Result<File, String> {
+    let lock_path = root.join(".dist-build.lock");
+    let lock_file = fs::OpenOptions::new()
+        .create(true)
+        .read(true)
+        .write(true)
+        .truncate(false)
+        .open(&lock_path)
+        .map_err(|error| {
+            format!(
+                "failed to open publish lock {}: {error}",
+                lock_path.display()
+            )
+        })?;
+    lock_file
+        .lock()
+        .map_err(|error| format!("failed to lock {}: {error}", lock_path.display()))?;
+    Ok(lock_file)
+}
+
 fn commit_staging_dir(root: &Path, stage_dir: &Path) -> Result<(), String> {
+    let _publish_lock = acquire_publish_lock(root)?;
     let dist_dir = root.join("dist");
     fs::create_dir_all(&dist_dir)
         .map_err(|error| format!("failed to create {}: {error}", dist_dir.display()))?;
@@ -365,11 +389,47 @@ fn commit_staging_dir(root: &Path, stage_dir: &Path) -> Result<(), String> {
     let index_path = dist_dir.join("index.json");
     let stage_index = stage_dir.join("index.json");
 
-    let packages_backup = allocate_unique_sibling_path(root, ".dist-packages-backup");
-    let index_backup = allocate_unique_sibling_path(root, ".dist-index-backup");
+    let had_packages = match fs::symlink_metadata(&packages_dir) {
+        Ok(meta) => {
+            if !meta.is_dir() {
+                return Err(format!(
+                    "{} exists but is not a directory",
+                    packages_dir.display()
+                ));
+            }
+            true
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+        Err(error) => {
+            return Err(format!(
+                "failed to inspect {}: {error}",
+                packages_dir.display()
+            ));
+        }
+    };
+    let had_index = match fs::symlink_metadata(&index_path) {
+        Ok(meta) => {
+            if !meta.is_file() {
+                return Err(format!(
+                    "{} exists but is not a regular file",
+                    index_path.display()
+                ));
+            }
+            true
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+        Err(error) => {
+            return Err(format!(
+                "failed to inspect {}: {error}",
+                index_path.display()
+            ));
+        }
+    };
 
-    let had_packages = packages_dir.exists();
-    let had_index = index_path.exists();
+    // Keep backups inside `dist/` so renames stay on the destination filesystem
+    // even when `dist/` is a mount point or Windows junction.
+    let packages_backup = allocate_unique_sibling_path(&dist_dir, ".packages-backup");
+    let index_backup = allocate_unique_sibling_path(&dist_dir, ".index-backup");
 
     if had_packages {
         fs::rename(&packages_dir, &packages_backup)

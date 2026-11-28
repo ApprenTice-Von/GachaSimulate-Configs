@@ -490,3 +490,22 @@ fn build_preserves_unrelated_files_under_dist() {
     build_repository_with(root, &StubValidator::default(), RepositoryLimits::default()).unwrap();
     assert_eq!(fs::read(&local_note).unwrap(), b"keep me");
 }
+
+#[test]
+fn rejects_unexpected_output_path_types_without_destroying_them() {
+    let temp = TempDir::new("bad-output-type");
+    let root = temp.path();
+    write_config(root, "alpha");
+    let bad_index_dir = root.join("dist/index.json");
+    fs::create_dir_all(&bad_index_dir).unwrap();
+    fs::write(bad_index_dir.join("marker.txt"), b"stay").unwrap();
+
+    let err = build_repository_with(root, &StubValidator::default(), RepositoryLimits::default())
+        .unwrap_err();
+    assert!(
+        err.contains("not a regular file"),
+        "unexpected error: {err}"
+    );
+    assert!(bad_index_dir.is_dir());
+    assert_eq!(fs::read(bad_index_dir.join("marker.txt")).unwrap(), b"stay");
+}
