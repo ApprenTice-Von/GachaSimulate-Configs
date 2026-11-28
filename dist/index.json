@@ -6,112 +6,112 @@
       "name": "马年大吉",
       "description": "三国杀移动版马年大吉卡池",
       "download_url": "packages/sanguosha_maniandaji.zip",
-      "sha256": "7d1114ee5857acdeb22f159cf256ed2aafc7c52a4ffcc9b7c11ff952d24d108d"
+      "sha256": "6f6dfc58935cf2c69e654f03fa55e231d852025c608a05304f845ac8669e457e"
     },
     {
       "id": "sanguosha_mengzhihuilang_0_29_last25",
       "name": "梦之回廊 0.29（最后25碎片）",
       "description": "梦之回廊 0.29，存在隐藏保底规则，最后一个碎片按25计算",
       "download_url": "packages/sanguosha_mengzhihuilang_0_29_last25.zip",
-      "sha256": "e7526f870386dc6dde4fbd80afe3cf10c07d9681ca48b9e8296692c03442fe53"
+      "sha256": "ddb28f7a586b500ccb44a8cccea2ca4bbb94a56f4b12233fca42523fa7ec3a95"
     },
     {
       "id": "sanguosha_mengzhihuilang_0_41_last25",
       "name": "梦之回廊 0.41（最后25碎片）",
       "description": "梦之回廊 0.41，存在隐藏保底规则，最后一个碎片按25计算",
       "download_url": "packages/sanguosha_mengzhihuilang_0_41_last25.zip",
-      "sha256": "94885537a2e9996662447a9da4f7d8e8b043b1143f2c2fa9333914ae24af0f61"
+      "sha256": "7f4fa853d4a5fff0e880943c1db0f887a3bea04673adb7ec65575b41c2fa0ce0"
     },
     {
       "id": "sanguosha_mengzhihuilang_0_93_last24",
       "name": "梦之回廊 0.93（最后24碎片）",
       "description": "梦之回廊 0.93，存在隐藏保底规则，最后一个碎片按24计算",
       "download_url": "packages/sanguosha_mengzhihuilang_0_93_last24.zip",
-      "sha256": "104256e5c9850b183560fceaee45852fef3fb8b4fb5b34b865ea3f56e4ff918a"
+      "sha256": "c19946113bc8e90010203f90588358a9df325e20f79b5c5782817e2b567ef397"
     },
     {
       "id": "sanguosha_mengzhihuilang_0_98_last24",
       "name": "梦之回廊 0.98（最后24碎片）",
       "description": "梦之回廊 0.98，存在隐藏保底规则，最后一个碎片按24计算",
       "download_url": "packages/sanguosha_mengzhihuilang_0_98_last24.zip",
-      "sha256": "37c47f4dc1fec7cec91a83ba798c4cb04b7e667f43aeac0fa5ca9241aee65e0a"
+      "sha256": "c84783694b73a2e542d486121b9a0aa9682d7629cd1105b526697abab97baf48"
     },
     {
       "id": "sanguosha_mengzhihuilang_1_03_last25",
       "name": "梦之回廊 1.03（最后25碎片）",
       "description": "梦之回廊 1.03，存在隐藏保底规则，最后一个碎片按25计算",
       "download_url": "packages/sanguosha_mengzhihuilang_1_03_last25.zip",
-      "sha256": "dd72fb7fbf5cc010e59589087df6d32d7a1cba627bacc5dcfee9355c4d8dedfe"
+      "sha256": "5a41a0321d84a566cd77e30632bf50e00ff9b1d32eb12e613e2e3ec7144b69e2"
     },
     {
       "id": "sanguosha_mengzhihuilang_3_05_last24",
       "name": "梦之回廊 3.05（最后24碎片）",
       "description": "梦之回廊 3.05，存在隐藏保底规则，最后一个碎片按24计算",
       "download_url": "packages/sanguosha_mengzhihuilang_3_05_last24.zip",
-      "sha256": "90ec35173d0d8299f20138c2380a3590c1242801aca827e7e65a690b6c607607"
+      "sha256": "d1a8e592dc71a093d9f1785f5625742d9459bea43b9f81fe3fc17ee274b0deb5"
     },
     {
       "id": "sanguosha_mengzhihuilang_4_last24",
       "name": "梦之回廊 4（最后24碎片）",
       "description": "梦之回廊 4，存在隐藏保底规则，最后一个碎片按24计算",
       "download_url": "packages/sanguosha_mengzhihuilang_4_last24.zip",
-      "sha256": "72192915b26789ce10bfaa285f7998892b3160278df4ce8c18d7532617907831"
+      "sha256": "b531e4d0db8643f34e7a0c8e03625c4b365c59665d1c0292aa85906748df5cab"
     },
     {
       "id": "sanguosha_mengzhihuilang_8_last24",
       "name": "梦之回廊 8（最后24碎片）",
       "description": "梦之回廊 8，存在隐藏保底规则，最后一个碎片按24计算",
       "download_url": "packages/sanguosha_mengzhihuilang_8_last24.zip",
-      "sha256": "f536b33a84fef3e44e6d2c9436c8eca61c2fd7e56d27f01d246101092f0a1eb4"
+      "sha256": "465b9eac76a0440875f3b9639e16afe3722ce83e33d3107aa5abc95103d576d5"
     },
     {
       "id": "sanguosha_xiadanzhonghun",
       "name": "侠胆忠魂",
       "description": "三国杀移动版侠胆忠魂卡池",
       "download_url": "packages/sanguosha_xiadanzhonghun.zip",
-      "sha256": "8974a246f38bc887a05f672a03cdb18dd3031d01c7c31efa99c4e344a458a589"
+      "sha256": "ee85b9180634615ba627e1ca36282c438ea521c2f2baf78ed33ebbfa222e93d7"
     },
     {
       "id": "sanguosha_xinyuanjifengbaoxiang",
       "name": "心愿积分宝箱",
       "description": "三国杀移动版心愿积分宝箱",
       "download_url": "packages/sanguosha_xinyuanjifengbaoxiang.zip",
-      "sha256": "2ccbceb6cef0ec30f47801099648988cf7319d626e1914dd9606e2a47c95b77c"
+      "sha256": "49dde026cd2ef20420ce4da0ed85e175a4f769b6d1e3a9885179e9fb56d47e21"
     },
     {
       "id": "wangzhe_sanrio_sunshangxiang",
       "name": "三丽鸥家族祈愿·孙尚香",
       "description": "王者荣耀三丽鸥家族祈愿活动",
       "download_url": "packages/wangzhe_sanrio_sunshangxiang.zip",
-      "sha256": "0da443422ded76687b01e3f1fd6543a6fc5ca24577e7a1ab2a89e8c6a493e041"
+      "sha256": "0ecce4138d08dbcbe6c6646748203567a8bc548963fa66dcdb0bf3aaece1308a"
     },
     {
       "id": "wangzhe_wenxinjian_lixin",
       "name": "问心剑·李信",
       "description": "王者荣耀问心剑活动",
       "download_url": "packages/wangzhe_wenxinjian_lixin.zip",
-      "sha256": "37739c6e5648ad4b004d7202f88193f15d2477f7a80d600ab412b161dbf223c8"
+      "sha256": "97c306a30508f1a7cd0f3a2265f759cc98c4e3fbadefbbdbcc07bf666203b2c5"
     },
     {
       "id": "wangzhe_wuxiang_sunwukong",
       "name": "无相·孙悟空",
       "description": "王者荣耀无相祈愿活动",
       "download_url": "packages/wangzhe_wuxiang_sunwukong.zip",
-      "sha256": "bcb5ade1852a99b6588e5019026186baf67bff1868798a3edd0027ae266c7a7c"
+      "sha256": "388da8541b32fee601c3216c6d07ebb4a63a9fa3ca794f2ce6dcef5c554d2b09"
     },
     {
       "id": "wangzhe_zhenpinchuanshuo_nezha2",
       "name": "珍品传说·哪吒2",
       "description": "王者荣耀珍品传说哪吒2活动",
       "download_url": "packages/wangzhe_zhenpinchuanshuo_nezha2.zip",
-      "sha256": "a5efa2860b3a16e1769f75a185088165d82ff0ced41c208ec1281e3f1fd46537"
+      "sha256": "f5bd434656bc416a8e27ab5ccc0ec43744b881ad78eb7551d0b9c754c6d53e91"
     },
     {
       "id": "wangzhe_zhenpinchuanshuo_sanliou",
       "name": "珍品传说·三丽鸥",
       "description": "王者荣耀珍品传说三丽鸥活动",
       "download_url": "packages/wangzhe_zhenpinchuanshuo_sanliou.zip",
-      "sha256": "c5451648d2e022974a41aff0657054b82553d9fe4b44b215b2e777dc5d220f94"
+      "sha256": "655d3f0b4893a1eb3961bd85773837385f2a9ff666b88850343558ded6c7edaa"
     }
   ]
 }

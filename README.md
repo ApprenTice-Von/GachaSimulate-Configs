@@ -2,22 +2,18 @@
 
 Official configuration source for [GachaSimulate](https://github.com/Apprentice-Geo/GachaSimulate).
 
-`GACHASIMULATE_COMMIT` pins the compiler and repository contract used by the local build. The generated `dist/` is committed and CI rejects uncommitted changes to it.
+`Cargo.toml` and `Cargo.lock` pin the `gachasimulate-config` Rust compiler and repository contract revision used to validate and package `configs/`. The generated `dist/` is committed and CI rejects uncommitted, stale, or untracked changes to it.
 
 ```bash
-pnpm install
-pnpm run prepare:compiler
-pnpm run build
+cargo run --locked -- build
 ```
 
-To prevent the CI workflow from failing, run the following commands before pushing:
+Run the full verification suite before pushing:
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm run prepare:compiler
-pnpm run format:check
-pnpm run typecheck
-pnpm test
-pnpm run build
-pnpm run check:dist
+cargo fmt --all -- --check
+cargo clippy --all-targets -- -D warnings
+cargo test --locked
+cargo run --locked -- build
+cargo run --locked -- check-dist
 ```
