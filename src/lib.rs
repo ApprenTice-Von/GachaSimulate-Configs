@@ -2,18 +2,17 @@ use std::{
     collections::HashMap,
     fmt::Write as _,
     fs::{self, File},
-    io::{Cursor, Read, Write},
+    io::{Cursor, ErrorKind, Read, Write},
     path::{Path, PathBuf},
-    process::Command,
     sync::atomic::{AtomicU64, Ordering},
 };
 
-pub use gachasimulate_config::{
-    read_repository_index, validate_config_files, validate_config_package, BatchValidationError,
-    ConfigManifest, ConfigPackageBytes, ConfigRepositoryEntry, ConfigRepositoryIndex,
-    ConfigTermination, RepositoryError, TerminationSource, CONFIG_FILE, CONFIG_PACKAGE_FILE_LIMIT,
+pub use gachasimulate_config::ConfigRepositoryIndex;
+use gachasimulate_config::{
+    read_repository_index, validate_config_files, validate_config_package, ConfigPackageBytes,
+    ConfigRepositoryEntry, TerminationSource, CONFIG_FILE, CONFIG_PACKAGE_FILE_LIMIT,
     CONFIG_PACKAGE_FILE_SIZE_LIMIT, CONFIG_REPOSITORY_FORMAT_VERSION, MANIFEST_FILE,
-    REPOSITORY_CONFIG_LIMIT, REPOSITORY_INDEX_TEXT_LIMIT,
+    REPOSITORY_CONFIG_LIMIT,
 };
 use sha2::{Digest, Sha256};
 use zip::{write::SimpleFileOptions, CompressionMethod, DateTime, System, ZipWriter};
@@ -23,83 +22,7 @@ const ZIP_UNIX_FILE_MODE: u32 = 0o100644;
 
 static STAGE_COUNTER: AtomicU64 = AtomicU64::new(0);
 
-#[derive(Debug, Clone, Copy)]
-pub struct RepositoryLimits {
-    pub config_limit: usize,
-    pub package_file_limit: usize,
-    pub package_file_size_limit: u64,
-    pub package_archive_limit: usize,
-    pub index_text_limit: usize,
-}
-
-impl Default for RepositoryLimits {
-    fn default() -> Self {
-        Self {
-            config_limit: REPOSITORY_CONFIG_LIMIT,
-            package_file_limit: CONFIG_PACKAGE_FILE_LIMIT,
-            package_file_size_limit: CONFIG_PACKAGE_FILE_SIZE_LIMIT,
-            package_archive_limit: CONFIG_PACKAGE_ARCHIVE_LIMIT,
-            index_text_limit: REPOSITORY_INDEX_TEXT_LIMIT,
-        }
-    }
-}
-
-pub trait RepositoryValidator {
-    fn validate_package(
-        &self,
-        directory_id: &str,
-        files: &[ConfigPackageBytes],
-    ) -> Result<ConfigManifest, String>;
-
-    fn validate_config_files(
-        &self,
-        config_yaml: &str,
-        terminations: &[TerminationSource],
-    ) -> Result<(), Vec<String>>;
-
-    fn validate_index(&self, index_json: &str) -> Result<(), String>;
-}
-
-#[derive(Debug, Default, Clone, Copy)]
-pub struct DefaultRepositoryValidator;
-
-impl RepositoryValidator for DefaultRepositoryValidator {
-    fn validate_package(
-        &self,
-        directory_id: &str,
-        files: &[ConfigPackageBytes],
-    ) -> Result<ConfigManifest, String> {
-        validate_config_package(directory_id, files).map_err(|error| error.to_string())
-    }
-
-    fn validate_config_files(
-        &self,
-        config_yaml: &str,
-        terminations: &[TerminationSource],
-    ) -> Result<(), Vec<String>> {
-        validate_config_files(config_yaml, terminations).map_err(|error| error.failed_files)
-    }
-
-    fn validate_index(&self, index_json: &str) -> Result<(), String> {
-        read_repository_index(index_json)
-            .map(|_| ())
-            .map_err(|error| error.to_string())
-    }
-}
-
 pub fn build_repository(root: &Path) -> Result<ConfigRepositoryIndex, String> {
-    build_repository_with(
-        root,
-        &DefaultRepositoryValidator,
-        RepositoryLimits::default(),
-    )
-}
-
-pub fn build_repository_with<V: RepositoryValidator>(
-    root: &Path,
-    validator: &V,
-    limits: RepositoryLimits,
-) -> Result<ConfigRepositoryIndex, String> {
     let configs_dir = root.join("configs");
     let mut config_ids = Vec::new();
     for entry in fs::read_dir(&configs_dir)
@@ -125,78 +48,58 @@ pub fn build_repository_with<V: RepositoryValidator>(
         config_ids.push(name);
     }
     config_ids.sort();
-    if config_ids.len() > limits.config_limit {
+    if config_ids.len() > REPOSITORY_CONFIG_LIMIT {
         return Err("too many configurations".to_string());
     }
 
-    let dist_dir = root.join("dist");
-    fs::create_dir_all(&dist_dir)
-        .map_err(|error| format!("failed to create {}: {error}", dist_dir.display()))?;
-    let stage_dir = create_unique_staging_dir(&dist_dir)?;
-    let stage_packages_dir = stage_dir.join("packages");
-    fs::create_dir(&stage_packages_dir)
-        .map_err(|error| format!("failed to create staging packages directory: {error}"))?;
+    let stage_dir = create_unique_staging_dir(root)?;
 
     let build_result = (|| -> Result<ConfigRepositoryIndex, String> {
+        let stage_packages_dir = stage_dir.join("packages");
+        fs::create_dir(&stage_packages_dir)
+            .map_err(|error| format!("failed to create staging packages directory: {error}"))?;
         let mut entries = Vec::with_capacity(config_ids.len());
 
         for id in &config_ids {
             let dir = configs_dir.join(id);
-            let snapshot_files = read_directory_snapshot(root, id, &dir, limits)?;
-            let manifest = validator.validate_package(id, &snapshot_files)?;
+            let snapshot_files = read_directory_snapshot(root, id, &dir)?;
+            let manifest = validate_config_package(id, &snapshot_files)
+                .map_err(|error| format!("{id}: {error}"))?;
 
             let by_name: HashMap<&str, &[u8]> = snapshot_files
                 .iter()
                 .map(|file| (file.path.as_str(), file.bytes.as_slice()))
                 .collect();
 
-            let manifest_bytes = by_name
-                .get(MANIFEST_FILE)
-                .copied()
-                .ok_or_else(|| format!("{id}: missing {MANIFEST_FILE}"))?;
-            decode_utf8(id, MANIFEST_FILE, manifest_bytes)?;
-
-            let config_bytes = by_name
-                .get(CONFIG_FILE)
-                .copied()
-                .ok_or_else(|| format!("{id}: missing {CONFIG_FILE}"))?;
+            // Package validation guarantees that every required file is present.
+            let config_bytes = by_name[CONFIG_FILE];
             let config_text = decode_utf8(id, CONFIG_FILE, config_bytes)?;
+            let mut ordered_files = Vec::with_capacity(2 + manifest.terminations.len());
+            ordered_files.push((MANIFEST_FILE, by_name[MANIFEST_FILE]));
+            ordered_files.push((CONFIG_FILE, config_bytes));
 
             let mut termination_sources = Vec::with_capacity(manifest.terminations.len());
             for termination in &manifest.terminations {
-                let bytes = by_name
-                    .get(termination.file.as_str())
-                    .copied()
-                    .ok_or_else(|| format!("{id}: missing {}", termination.file))?;
-                let content = decode_utf8(id, &termination.file, bytes)?;
+                let name = termination.file.as_str();
+                let bytes = by_name[name];
+                let content = decode_utf8(id, name, bytes)?;
                 termination_sources.push(TerminationSource {
                     file: termination.file.clone(),
                     content: content.to_string(),
                 });
+                ordered_files.push((name, bytes));
             }
 
-            if let Err(failed) = validator.validate_config_files(config_text, &termination_sources)
-            {
-                return Err(format!("{id}: compiler rejected {}", failed.join(", ")));
-            }
-
-            // Build the reproducible ZIP strictly from the validated in-memory snapshot bytes.
-            let mut ordered_files = Vec::with_capacity(2 + manifest.terminations.len());
-            ordered_files.push((MANIFEST_FILE, manifest_bytes));
-            ordered_files.push((CONFIG_FILE, config_bytes));
-            for termination in &manifest.terminations {
-                let bytes = by_name
-                    .get(termination.file.as_str())
-                    .copied()
-                    .ok_or_else(|| format!("{id}: missing {}", termination.file))?;
-                ordered_files.push((termination.file.as_str(), bytes));
-            }
-            if ordered_files.len() > limits.package_file_limit {
-                return Err(format!("{id}: package limit exceeded"));
+            if let Err(error) = validate_config_files(config_text, &termination_sources) {
+                let mut message = format!("{id}: compiler rejected configuration");
+                for (file, diagnostic) in error.failed_files.iter().zip(&error.diagnostics) {
+                    let _ = write!(message, "\n  {file}: {diagnostic}");
+                }
+                return Err(message);
             }
 
             let archive = build_reproducible_zip(&ordered_files)?;
-            if archive.len() > limits.package_archive_limit {
+            if archive.len() > CONFIG_PACKAGE_ARCHIVE_LIMIT {
                 return Err(format!("{id}: package limit exceeded"));
             }
 
@@ -212,7 +115,6 @@ pub fn build_repository_with<V: RepositoryValidator>(
             });
         }
 
-        entries.sort_by(|a, b| a.id.cmp(&b.id));
         let index = ConfigRepositoryIndex {
             format_version: CONFIG_REPOSITORY_FORMAT_VERSION,
             configs: entries,
@@ -221,27 +123,30 @@ pub fn build_repository_with<V: RepositoryValidator>(
             .map_err(|error| format!("failed to serialize index.json: {error}"))?;
         index_json.push('\n');
 
-        if index_json.len() > limits.index_text_limit {
-            return Err("index.json exceeds 1 MiB".to_string());
-        }
-        validator.validate_index(&index_json)?;
+        read_repository_index(&index_json)
+            .map_err(|error| format!("invalid generated index.json: {error}"))?;
 
         write_file_0644(&stage_dir.join("index.json"), index_json.as_bytes())?;
         commit_staging_dir(root, &stage_dir)?;
         Ok(index)
     })();
 
-    if build_result.is_err() {
-        let _ = fs::remove_dir_all(&stage_dir);
-    }
-    build_result
+    build_result.map_err(|mut message| {
+        if let Err(error) = fs::remove_dir_all(&stage_dir) {
+            let _ = write!(
+                message,
+                "\nfailed to remove staging directory {}: {error}",
+                stage_dir.display()
+            );
+        }
+        message
+    })
 }
 
 fn read_directory_snapshot(
     root: &Path,
     id: &str,
     dir: &Path,
-    limits: RepositoryLimits,
 ) -> Result<Vec<ConfigPackageBytes>, String> {
     let mut entries = Vec::new();
     for entry in
@@ -262,13 +167,13 @@ fn read_directory_snapshot(
     }
     entries.sort_by(|a, b| a.0.cmp(&b.0));
 
-    if entries.len() > limits.package_file_limit {
+    if entries.len() > CONFIG_PACKAGE_FILE_LIMIT {
         return Err(format!("{id}: package limit exceeded"));
     }
 
     let mut files = Vec::with_capacity(entries.len());
     for (name, path) in entries {
-        let bytes = read_bounded_file(root, &path, limits.package_file_size_limit)?;
+        let bytes = read_bounded_file(root, &path, CONFIG_PACKAGE_FILE_SIZE_LIMIT)?;
         files.push(ConfigPackageBytes { path: name, bytes });
     }
     Ok(files)
@@ -336,7 +241,7 @@ fn create_unique_staging_dir(parent: &Path) -> Result<PathBuf, String> {
         let candidate = parent.join(format!(".dist-stage-{}-{seq}", std::process::id()));
         match fs::create_dir(&candidate) {
             Ok(()) => return Ok(candidate),
-            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(error) if error.kind() == ErrorKind::AlreadyExists => continue,
             Err(error) => {
                 return Err(format!(
                     "failed to create staging directory {}: {error}",
@@ -348,137 +253,70 @@ fn create_unique_staging_dir(parent: &Path) -> Result<PathBuf, String> {
     Err("failed to allocate a unique staging directory".to_string())
 }
 
-fn allocate_unique_sibling_path(parent: &Path, prefix: &str) -> PathBuf {
+fn allocate_backup_path(root: &Path) -> Result<PathBuf, String> {
     loop {
         let seq = STAGE_COUNTER.fetch_add(1, Ordering::Relaxed);
-        let candidate = parent.join(format!("{prefix}-{}-{seq}", std::process::id()));
-        if !candidate.exists() {
-            return candidate;
+        let candidate = root.join(format!(".dist-backup-{}-{seq}", std::process::id()));
+        match fs::symlink_metadata(&candidate) {
+            Ok(_) => continue,
+            Err(error) if error.kind() == ErrorKind::NotFound => return Ok(candidate),
+            Err(error) => {
+                return Err(format!(
+                    "failed to inspect backup path {}: {error}",
+                    candidate.display()
+                ));
+            }
         }
     }
-}
-
-fn acquire_publish_lock(root: &Path) -> Result<File, String> {
-    let lock_path = root.join(".dist-build.lock");
-    let lock_file = fs::OpenOptions::new()
-        .create(true)
-        .read(true)
-        .write(true)
-        .truncate(false)
-        .open(&lock_path)
-        .map_err(|error| {
-            format!(
-                "failed to open publish lock {}: {error}",
-                lock_path.display()
-            )
-        })?;
-    lock_file
-        .lock()
-        .map_err(|error| format!("failed to lock {}: {error}", lock_path.display()))?;
-    Ok(lock_file)
 }
 
 fn commit_staging_dir(root: &Path, stage_dir: &Path) -> Result<(), String> {
-    let _publish_lock = acquire_publish_lock(root)?;
     let dist_dir = root.join("dist");
-    fs::create_dir_all(&dist_dir)
-        .map_err(|error| format!("failed to create {}: {error}", dist_dir.display()))?;
-
-    let packages_dir = dist_dir.join("packages");
-    let stage_packages = stage_dir.join("packages");
-    let index_path = dist_dir.join("index.json");
-    let stage_index = stage_dir.join("index.json");
-
-    let had_packages = match fs::symlink_metadata(&packages_dir) {
-        Ok(meta) => {
-            if !meta.is_dir() {
-                return Err(format!(
-                    "{} exists but is not a directory",
-                    packages_dir.display()
-                ));
-            }
-            true
+    let backup = match fs::symlink_metadata(&dist_dir) {
+        Ok(metadata) if metadata.is_dir() => {
+            let backup = allocate_backup_path(root)?;
+            fs::rename(&dist_dir, &backup).map_err(|error| {
+                format!(
+                    "failed to back up {} to {}: {error}",
+                    dist_dir.display(),
+                    backup.display()
+                )
+            })?;
+            Some(backup)
         }
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
-        Err(error) => {
+        Ok(_) => {
             return Err(format!(
-                "failed to inspect {}: {error}",
-                packages_dir.display()
+                "{} exists but is not a directory",
+                dist_dir.display()
             ));
         }
-    };
-    let had_index = match fs::symlink_metadata(&index_path) {
-        Ok(meta) => {
-            if !meta.is_file() {
-                return Err(format!(
-                    "{} exists but is not a regular file",
-                    index_path.display()
-                ));
-            }
-            true
-        }
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+        Err(error) if error.kind() == ErrorKind::NotFound => None,
         Err(error) => {
-            return Err(format!(
-                "failed to inspect {}: {error}",
-                index_path.display()
-            ));
+            return Err(format!("failed to inspect {}: {error}", dist_dir.display()));
         }
     };
 
-    // Keep backups inside `dist/` so renames stay on the destination filesystem
-    // even when `dist/` is a mount point or Windows junction.
-    let packages_backup = allocate_unique_sibling_path(&dist_dir, ".packages-backup");
-    let index_backup = allocate_unique_sibling_path(&dist_dir, ".index-backup");
-
-    if had_packages {
-        fs::rename(&packages_dir, &packages_backup)
-            .map_err(|error| format!("failed to back up existing dist/packages/: {error}"))?;
-    }
-    if let Err(error) = fs::rename(&stage_packages, &packages_dir) {
-        if had_packages {
-            let _ = fs::rename(&packages_backup, &packages_dir);
-        }
-        return Err(format!("failed to commit staged dist/packages/: {error}"));
-    }
-
-    if had_index {
-        if let Err(error) = fs::rename(&index_path, &index_backup) {
-            let _ = fs::remove_dir_all(&packages_dir);
-            if had_packages {
-                let _ = fs::rename(&packages_backup, &packages_dir);
+    if let Err(error) = fs::rename(stage_dir, &dist_dir) {
+        let mut message = format!("failed to commit staged {}: {error}", dist_dir.display());
+        if let Some(backup) = backup {
+            if let Err(error) = fs::rename(&backup, &dist_dir) {
+                let _ = write!(
+                    message,
+                    "\nfailed to restore {} from {}: {error}",
+                    dist_dir.display(),
+                    backup.display()
+                );
             }
-            return Err(format!(
-                "failed to back up existing dist/index.json: {error}"
-            ));
         }
-    }
-    if let Err(error) = fs::rename(&stage_index, &index_path) {
-        if had_index {
-            let _ = fs::rename(&index_backup, &index_path);
-        }
-        let _ = fs::remove_dir_all(&packages_dir);
-        if had_packages {
-            let _ = fs::rename(&packages_backup, &packages_dir);
-        }
-        return Err(format!("failed to commit staged dist/index.json: {error}"));
+        return Err(message);
     }
 
-    let _ = fs::remove_dir_all(stage_dir);
-    if had_packages {
-        if let Err(error) = fs::remove_dir_all(&packages_backup) {
-            return Err(format!(
-                "committed dist/ but failed to remove packages backup {}: {error}",
-                packages_backup.display()
-            ));
-        }
-    }
-    if had_index {
-        if let Err(error) = fs::remove_file(&index_backup) {
-            return Err(format!(
-                "committed dist/ but failed to remove index backup {}: {error}",
-                index_backup.display()
-            ));
+    if let Some(backup) = backup {
+        if let Err(error) = fs::remove_dir_all(&backup) {
+            eprintln!(
+                "warning: committed dist/ but failed to remove backup {}: {error}",
+                backup.display()
+            );
         }
     }
     Ok(())
@@ -496,28 +334,39 @@ fn write_file_0644(path: &Path, bytes: &[u8]) -> Result<(), String> {
     Ok(())
 }
 
-pub fn check_dist(root: &Path) -> Result<(), String> {
-    let output = Command::new("git")
-        .args([
-            "status",
-            "--porcelain=v1",
-            "--untracked-files=all",
-            "--",
-            "dist/",
-        ])
-        .current_dir(root)
-        .output()
-        .map_err(|error| format!("failed to run git status: {error}"))?;
-    if !output.status.success() {
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        return Err(format!("git status failed: {}", stderr.trim()));
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn restores_dist_if_staged_rename_fails() {
+        let root = create_unique_staging_dir(&std::env::temp_dir()).unwrap();
+        let dist = root.join("dist");
+        fs::create_dir(&dist).unwrap();
+        fs::write(dist.join("marker.txt"), b"original").unwrap();
+
+        let error = commit_staging_dir(&root, &root.join("missing-stage")).unwrap_err();
+        assert!(error.contains("failed to commit staged"), "{error}");
+        assert_eq!(fs::read(dist.join("marker.txt")).unwrap(), b"original");
+
+        fs::remove_dir_all(root).unwrap();
     }
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    if !stdout.is_empty() {
-        return Err(format!(
-            "dist/ contains uncommitted generated files:\n{}",
-            stdout.trim_end()
+
+    #[test]
+    fn read_bounded_file_enforces_size_limit() {
+        let dir = std::env::temp_dir().join(format!(
+            "gachasimulate-configs-bounded-{}",
+            std::process::id()
         ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("sample.yaml");
+        fs::write(&file, b"abcd").unwrap();
+
+        assert_eq!(read_bounded_file(&dir, &file, 4).unwrap(), b"abcd");
+        let err = read_bounded_file(&dir, &file, 3).unwrap_err();
+        assert!(err.contains("exceeds 1 MiB"), "unexpected error: {err}");
+
+        let _ = fs::remove_dir_all(&dir);
     }
-    Ok(())
 }

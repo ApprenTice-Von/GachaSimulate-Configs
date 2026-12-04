@@ -1,4 +1,1 @@
 /target/
-.deps/
-node_modules/
-.dist-build.lock

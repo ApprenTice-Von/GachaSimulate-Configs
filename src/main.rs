@@ -1,6 +1,6 @@
 use std::{env, path::PathBuf, process::ExitCode};
 
-use gachasimulate_configs::{build_repository, check_dist};
+use gachasimulate_configs::build_repository;
 
 fn main() -> ExitCode {
     match run(env::args().skip(1).collect()) {
@@ -15,7 +15,7 @@ fn main() -> ExitCode {
 fn run(args: Vec<String>) -> Result<(), String> {
     let mut iter = args.into_iter();
     let Some(command) = iter.next() else {
-        return Err("usage: gachasimulate-configs <build|check-dist> [--root <dir>]".to_string());
+        return Err("usage: gachasimulate-configs build [--root <dir>]".to_string());
     };
     let mut root = env::current_dir()
         .map_err(|error| format!("failed to determine working directory: {error}"))?;
@@ -37,9 +37,6 @@ fn run(args: Vec<String>) -> Result<(), String> {
             build_repository(&root)?;
             Ok(())
         }
-        "check-dist" => check_dist(&root),
-        other => Err(format!(
-            "unknown command `{other}`; expected `build` or `check-dist`"
-        )),
+        other => Err(format!("unknown command `{other}`; expected `build`")),
     }
 }

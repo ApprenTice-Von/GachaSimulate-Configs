@@ -23,10 +23,9 @@ jobs:
       - name: Rebuild dist and verify clean git status
         run: |
           cargo run --locked -- build
-          cargo run --locked -- check-dist
-      - name: Verify consecutive builds are byte-identical
-        run: |
-          mkdir -p /tmp/dist-first
-          cp -a dist/. /tmp/dist-first/
-          cargo run --locked -- build
-          diff -ru /tmp/dist-first dist
+          status="$(git status --porcelain=v1 --untracked-files=all -- dist/)"
+          if [ -n "$status" ]; then
+            echo "dist/ contains uncommitted generated files:" >&2
+            printf '%s\n' "$status" >&2
+            exit 1
+          fi

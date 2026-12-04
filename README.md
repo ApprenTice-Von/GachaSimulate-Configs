@@ -15,5 +15,5 @@ cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
 cargo test --locked
 cargo run --locked -- build
-cargo run --locked -- check-dist
+test -z "$(git status --porcelain=v1 --untracked-files=all -- dist/)"
 ```
