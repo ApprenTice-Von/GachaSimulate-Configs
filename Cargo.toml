@@ -5,7 +5,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
-gachasimulate-config = { git = "https://github.com/Apprentice-Geo/GachaSimulate.git", rev = "c8ca89a77419213e40bb198dd82f43c5c40ca87b" }
+gachasimulate-config = { git = "https://github.com/Apprentice-Geo/GachaSimulate.git", rev = "8f3526032c988ca2cedcc5b5b00763fed4095caf" }
 serde_json = "1"
 sha2 = "0.11"
 zip = { version = "9.9", default-features = false, features = ["deflate-flate2-zlib-rs"] }

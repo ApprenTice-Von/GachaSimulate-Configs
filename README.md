@@ -1,14 +1,24 @@
 # GachaSimulate-Configs
 
-Official configuration source for [GachaSimulate](https://github.com/Apprentice-Geo/GachaSimulate).
+简体中文 | [English](README.en.md)
 
-`Cargo.toml` and `Cargo.lock` pin the `gachasimulate-config` Rust compiler and repository contract revision used to validate and package `configs/`. The generated `dist/` is committed and CI rejects uncommitted, stale, or untracked changes to it.
+这里是 [GachaSimulate](https://github.com/Apprentice-Geo/GachaSimulate) 的官方配置仓库。
+
+## 构建配置包
+
+新增或修改配置时，请编辑 `configs/` 下的源文件，然后在仓库根目录运行以下命令。
 
 ```bash
 cargo run --locked -- build
 ```
 
-Run the full verification suite before pushing:
+打包器会校验配置，在 `dist/packages/` 下生成 ZIP 包，并更新索引 `dist/index.json`。请将生成的文件与配置源文件一起提交。
+
+`Cargo.toml` 和 `Cargo.lock` 将 Rust 配置编译器 `gachasimulate-config` 和仓库格式定义锁定到主仓库的同一提交。
+
+## 推送前检查
+
+提交后运行以下命令。CI 会重新构建配置包，如果 `dist/` 下有未提交的改动或未跟踪的文件，检查就会失败。
 
 ```bash
 cargo fmt --all -- --check
