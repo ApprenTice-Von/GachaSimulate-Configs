@@ -1,0 +1,3 @@
+finish:
+  when: sanliouduihuanbi >= 428
+  stop: 兑换币兑换

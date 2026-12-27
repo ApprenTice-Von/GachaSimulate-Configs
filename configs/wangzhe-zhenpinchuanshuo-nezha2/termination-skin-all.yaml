@@ -1,0 +1,9 @@
+finish:
+  first:
+    - when:
+        all:
+          - kai_donghailongwang_aoguang >= 1
+          - nezha2duihuanbi >= 462
+      stop: skin
+    - when: nezha2duihuanbi >= 960
+      stop: exchange

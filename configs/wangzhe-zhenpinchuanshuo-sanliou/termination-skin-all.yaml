@@ -1,0 +1,9 @@
+finish:
+  first:
+    - when:
+        all:
+          - yao_daergouzhimeng >= 1
+          - sanliouduihuanbi >= 454
+      stop: 抽中皮肤并兑换其余礼包
+    - when: sanliouduihuanbi >= 952
+      stop: 兑换币兑换

@@ -1,0 +1,6 @@
+finish:
+  first:
+    - when: mianhuatangjuhuitianmu >= 1
+      stop: 抽中天幕
+    - when: sanliouduihuanbi >= 428
+      stop: 兑换币兑换

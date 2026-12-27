@@ -1,0 +1,6 @@
+finish:
+  first:
+    - when: shenjiangwei >= 1
+      stop: obtained shenjiangwei
+    - when: shishibaozhu_66 >= 1
+      stop: obtained shishibaozhu_66

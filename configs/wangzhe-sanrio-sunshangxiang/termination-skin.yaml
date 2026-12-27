@@ -1,0 +1,6 @@
+finish:
+  first:
+    - when: sunshangxiang_yunduanleyuan >= 1
+      stop: skin obtained
+    - when: qiyuan_point >= 1788
+      stop: point exchange

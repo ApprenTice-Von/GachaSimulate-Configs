@@ -1,0 +1,6 @@
+finish:
+  first:
+    - when: talangtongxintianmu >= 1
+      stop: tianmu
+    - when: nezha2duihuanbi >= 428
+      stop: exchange

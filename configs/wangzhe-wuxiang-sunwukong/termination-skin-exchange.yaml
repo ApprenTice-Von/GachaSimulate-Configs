@@ -1,0 +1,17 @@
+keep:
+  sunwukong_wuxiang: 1
+  yao_zhenwohezi: 1
+  zhenji_xuejingqiyu: 1
+  xuejingqiyuquanpingtianmu: 1
+finish:
+  first:
+    - when: sunwukong_wuxiang >= 1
+      stop: skin obtained
+    - when: yao_zhenwohezi >= 1
+      stop: skin obtained
+    - when: zhenji_xuejingqiyu >= 1
+      stop: skin obtained
+    - when: xuejingqiyuquanpingtianmu >= 1
+      stop: skin obtained
+    - when: wuxiang_point >= 998
+      stop: point exchange

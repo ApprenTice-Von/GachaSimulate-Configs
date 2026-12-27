@@ -1,0 +1,3 @@
+finish:
+  when: qiyuan_point >= 610
+  stop: accessories exchange

@@ -2,7 +2,9 @@
 
 简体中文 | [English](README.en.md)
 
-这里是 [GachaSimulate](https://github.com/Apprentice-Geo/GachaSimulate) 的官方配置仓库。
+这里是 [GachaSimulate](https://github.com/ApprenTice-Von/GachaSimulate) 的官方配置仓库。
+
+配置遵循 [YAML v3 语法](https://github.com/ApprenTice-Von/GachaSimulate/blob/616c669c2ecde0e50370db83a73530e547955ccc/docs/YAML_CONFIG_SYNTAX.md)，仅在 `config.yaml` 中声明 `schema_version: 3`。目录名与清单中的包 ID 一致，包 ID 和终止文件名使用短横线分词。
 
 ## 构建配置包
 

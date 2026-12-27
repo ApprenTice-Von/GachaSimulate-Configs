@@ -1,0 +1,20 @@
+finish:
+  first:
+    - when:
+        all:
+          - sunshangxiang_yunduanleyuan >= 1
+          - yunduanqilv_tianmu >= 1
+          - qiyuan_point >= 610
+      stop: full set
+    - when:
+        all:
+          - sunshangxiang_yunduanleyuan >= 1
+          - qiyuan_point >= 1608
+      stop: full set
+    - when:
+        all:
+          - yunduanqilv_tianmu >= 1
+          - qiyuan_point >= 2398
+      stop: full set
+    - when: qiyuan_point >= 3396
+      stop: full set

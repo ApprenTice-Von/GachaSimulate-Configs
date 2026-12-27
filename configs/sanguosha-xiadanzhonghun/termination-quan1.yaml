@@ -1,0 +1,6 @@
+finish:
+  first:
+    - when: shiweiyan >= 1
+      stop: obtained shiweiyan
+    - when: shishibaozhu_33 >= 1
+      stop: obtained shishibaozhu_33

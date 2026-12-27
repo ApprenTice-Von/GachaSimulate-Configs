@@ -1,0 +1,109 @@
+schema_version: 3
+items:
+  - draw_count: 抽数
+initial: change pool0
+every_draw: draw_count += 1
+stages:
+  - pool: pool0
+    item: fragment0
+    chance: 1.0
+    rule: switch_to_1
+  - pool: pool1
+    item: fragment1
+    chance: 1.0
+    rule: switch_to_2
+  - pool: pool2
+    item: fragment2
+    chance: 0.96
+    rule: switch_to_3
+  - pool: pool3
+    item: fragment3
+    chance: 0.92
+    rule: switch_to_4
+  - pool: pool4
+    item: fragment4
+    chance: 0.88
+    rule: switch_to_5
+  - pool: pool5
+    item: fragment5
+    chance: 0.84
+    rule: switch_to_6
+  - pool: pool6
+    item: fragment6
+    chance: 0.8
+    rule: switch_to_7
+  - pool: pool7
+    item: fragment7
+    chance: 0.76
+    rule: switch_to_8
+  - pool: pool8
+    item: fragment8
+    chance: 0.72
+    rule: switch_to_9
+  - pool: pool9
+    item: fragment9
+    chance: 0.68
+    rule: switch_to_10
+  - pool: pool10
+    item: fragment10
+    chance: 0.64
+    rule: switch_to_11
+  - pool: pool11
+    item: fragment11
+    chance: 0.4286
+    rule: switch_to_12
+  - pool: pool12
+    item: fragment12
+    chance: 0.4
+    rule: switch_to_13
+  - pool: pool13
+    item: fragment13
+    chance: 0.3714
+    rule: switch_to_14
+  - pool: pool14
+    item: fragment14
+    chance: 0.3429
+    rule: switch_to_15
+  - pool: pool15
+    item: fragment15
+    chance: 0.3143
+    rule: switch_to_16
+  - pool: pool16
+    item: fragment16
+    chance: 0.25
+    rule: switch_to_17
+  - pool: pool17
+    item: fragment17
+    chance: 0.225
+    rule: switch_to_18
+  - pool: pool18
+    item: fragment18
+    chance: 0.2
+    rule: switch_to_19
+  - pool: pool19
+    item: fragment19
+    chance: 0.175
+    rule: switch_to_20
+  - pool: pool20
+    item: fragment20
+    chance: 0.15
+    rule: switch_to_21
+  - pool: pool21
+    item: fragment21
+    chance: 0.0698
+    rule: switch_to_22
+  - pool: pool22
+    item: fragment22
+    chance: 0.0558
+    rule: switch_to_23
+  - pool: pool23
+    item: fragment23
+    chance: 0.0419
+    rule: switch_to_24
+  - pool: pool24
+    item: fragment24
+    chance: 0.0093
+    rule: switch_to_25
+  - pool: pool25
+    item: fragment25
+    chance: 0.0041
