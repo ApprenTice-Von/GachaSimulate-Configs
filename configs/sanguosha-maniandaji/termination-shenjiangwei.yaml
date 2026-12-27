@@ -1,0 +1,3 @@
+finish:
+  when: shenjiangwei >= 1
+  stop: obtained shenjiangwei

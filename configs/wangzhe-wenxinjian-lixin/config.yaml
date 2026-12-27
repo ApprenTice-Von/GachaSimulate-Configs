@@ -1,0 +1,178 @@
+schema_version: 3
+items:
+  - draw_count: 抽数
+  - jianxinling: 剑心令
+  - random_limited_skin: 随机限定皮肤礼
+  - random_legendary_skin: 随机传说皮肤
+  - random_skin: 随机皮肤礼
+  - skin_fragment8: 皮肤碎片8
+  - yanyuhuadie2: 烟雨化蝶2
+  - lixin_wenxinjian: 李信-问心剑
+  - gongsunli_lihenyan: 公孙离-离恨烟
+  - yao_qilingchilongjian: 耀-器灵螭龙剑
+  - moranjianghutianmu: 墨染江湖天幕
+  - bailixuance_baihuzhi: 百里玄策-白虎志
+  - sunwukong_qitiandasheng: 孙悟空-齐天大圣
+  - sunshangxiang_yijielingqi: 孙尚香-异界灵契
+  - wangzhaojun_xingqiongzhisheng: 王昭君-星穹之声
+  - libai_fengqiuhuang: 李白-凤求凰
+  - epic_skin: 史诗皮肤
+  - brave_skin: 勇者皮肤
+  - companion_skin: 伴生皮肤
+initial: change begin_pool
+every_draw: draw_count += 1
+pools:
+  - id: begin_pool
+    entries:
+      - probability: 0.004
+        do: random_limited_skin += 1
+      - probability: 0.005
+        do: random_legendary_skin += 1
+      - probability: 0.135
+        do: random_skin += 1
+      - probability: 0.008
+        do: jianxinling += 68
+      - probability: 0.04
+        do: jianxinling += 28
+      - probability: 0.237
+        do: jianxinling += 18
+      - probability: 0.3
+        do: jianxinling += 8
+      - probability: 0.15
+        do: skin_fragment8 += 1
+      - probability: 0.121
+        do: yanyuhuadie2 += 1
+  - id: random_limited_skin_pool
+    entries:
+      - probability: 0.0034
+        do: lixin_wenxinjian += 1
+      - probability: 0.0033
+        do: gongsunli_lihenyan += 1
+      - probability: 0.0033
+        do: yao_qilingchilongjian += 1
+      - probability: 0.01
+        do: moranjianghutianmu += 1
+      - probability: 0.162
+        do: bailixuance_baihuzhi += 1
+      - probability: 0.162
+        do: sunwukong_qitiandasheng += 1
+      - probability: 0.162
+        do: sunshangxiang_yijielingqi += 1
+      - probability: 0.162
+        do: wangzhaojun_xingqiongzhisheng += 1
+      - probability: 0.162
+        do: libai_fengqiuhuang += 1
+      - probability: 0.17
+        do: jianxinling += 288
+  - id: random_skin_pool
+    entries:
+      - probability: 0.1
+        do: epic_skin += 1
+      - probability: 0.3
+        do: brave_skin += 1
+      - probability: 0.6
+        do: companion_skin += 1
+rules:
+  - milestones: draw_count
+    awards:
+      - at: 5
+        do: random_skin += 1
+      - at: 10
+        do: random_skin += 1
+      - at: 25
+        do: random_skin += 1
+      - at: 40
+        do: jianxinling += 288
+      - at: 45
+        do: random_skin += 1
+      - at: 50
+        do: random_skin += 1
+      - at: 65
+        do: random_skin += 1
+      - at: 80
+        do: jianxinling += 288
+      - at: 85
+        do: random_skin += 1
+      - at: 90
+        do: random_skin += 1
+      - at: 105
+        do: random_skin += 1
+      - at: 120
+        do: jianxinling += 288
+      - at: 125
+        do: random_skin += 1
+      - at: 130
+        do: random_skin += 1
+      - at: 145
+        do: random_skin += 1
+      - at: 160
+        do: random_skin += 1
+resolve:
+  - item: random_limited_skin
+    keep: 0
+    batch: 1
+    do: draw random_limited_skin_pool
+  - item: random_legendary_skin
+    keep: 0
+    batch: 1
+    do: jianxinling += 120
+  - item: random_skin
+    keep: 0
+    batch: 1
+    do: draw random_skin_pool
+  - item: skin_fragment8
+    keep: 0
+    batch: 1
+    do: jianxinling += 5
+  - item: yanyuhuadie2
+    keep: 0
+    batch: 1
+    do: jianxinling += 5
+  - item: lixin_wenxinjian
+    keep: 0
+    batch: 1
+    do: jianxinling += 288
+  - item: gongsunli_lihenyan
+    keep: 0
+    batch: 1
+    do: jianxinling += 288
+  - item: yao_qilingchilongjian
+    keep: 0
+    batch: 1
+    do: jianxinling += 288
+  - item: moranjianghutianmu
+    keep: 0
+    batch: 1
+    do: jianxinling += 288
+  - item: bailixuance_baihuzhi
+    keep: 0
+    batch: 1
+    do: jianxinling += 288
+  - item: sunwukong_qitiandasheng
+    keep: 0
+    batch: 1
+    do: jianxinling += 288
+  - item: sunshangxiang_yijielingqi
+    keep: 0
+    batch: 1
+    do: jianxinling += 288
+  - item: wangzhaojun_xingqiongzhisheng
+    keep: 0
+    batch: 1
+    do: jianxinling += 288
+  - item: libai_fengqiuhuang
+    keep: 0
+    batch: 1
+    do: jianxinling += 288
+  - item: epic_skin
+    keep: 0
+    batch: 1
+    do: jianxinling += 60
+  - item: brave_skin
+    keep: 0
+    batch: 1
+    do: jianxinling += 40
+  - item: companion_skin
+    keep: 0
+    batch: 1
+    do: jianxinling += 20

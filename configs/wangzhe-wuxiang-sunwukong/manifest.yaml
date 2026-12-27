@@ -1,0 +1,20 @@
+id: wangzhe-wuxiang-sunwukong
+name: 无相·孙悟空
+description: 王者荣耀无相祈愿活动
+terminations:
+  - file: termination-all.yaml
+    name: termination-all
+  - file: termination-all-exchange.yaml
+    name: termination-all-exchange
+  - file: termination-skin.yaml
+    name: termination-skin
+  - file: termination-skin-exchange.yaml
+    name: termination-skin-exchange
+metadata:
+  source: https://pvp.qq.com/web201706/newsdetail.shtml?tid=791287
+  game: 王者荣耀
+  time: '2026_1_1'
+  cost_id: wuxiang_coin
+  cost_name: 无相祈愿币
+  amount: 10
+  per_cost_to_rmb: 1

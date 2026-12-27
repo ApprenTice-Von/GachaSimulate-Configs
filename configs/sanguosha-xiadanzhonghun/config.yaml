@@ -1,0 +1,29 @@
+schema_version: 3
+items:
+  - draw_count: 抽数
+  - shiweiyan: 势魏延
+  - shishibaozhu_33: 史诗宝珠33
+  - fenyuezhenlv_huangfusongdontaibao: 奋钺振旅·皇甫嵩动态包
+  - jianghun: 将魂
+  - shishibaozhu: 史诗宝珠
+  - jingliangwupin: 精良物品
+  - putonwupin: 普通物品
+initial: change begin_pool
+every_draw: draw_count += 1
+pools:
+  - id: begin_pool
+    entries:
+      - probability: 0.0001
+        do: shiweiyan += 1
+      - probability: 0.0001
+        do: shishibaozhu_33 += 1
+      - probability: 0.0005
+        do: fenyuezhenlv_huangfusongdontaibao += 1
+      - probability: 0.0005
+        do: jianghun += 1000
+      - probability: 0.0025
+        do: shishibaozhu += 1
+      - probability: 0.0875
+        do: jingliangwupin += 1
+      - probability: 0.9088
+        do: putonwupin += 1

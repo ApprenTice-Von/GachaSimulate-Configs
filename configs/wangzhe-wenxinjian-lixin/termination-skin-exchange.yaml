@@ -1,0 +1,14 @@
+keep:
+  lixin_wenxinjian: 1
+  gongsunli_lihenyan: 1
+  yao_qilingchilongjian: 1
+finish:
+  first:
+    - when: lixin_wenxinjian >= 1
+      stop: skin obtained
+    - when: gongsunli_lihenyan >= 1
+      stop: skin obtained
+    - when: yao_qilingchilongjian >= 1
+      stop: skin obtained
+    - when: jianxinling >= 998
+      stop: point exchange

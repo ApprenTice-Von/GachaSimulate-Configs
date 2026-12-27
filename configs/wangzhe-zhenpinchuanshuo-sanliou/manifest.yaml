@@ -1,0 +1,22 @@
+id: wangzhe-zhenpinchuanshuo-sanliou
+name: 珍品传说·三丽鸥
+description: 王者荣耀珍品传说三丽鸥活动
+terminations:
+  - file: termination-fanchangtianmu.yaml
+    name: termination-fanchangtianmu
+  - file: termination-skin.yaml
+    name: termination-skin
+  - file: termination-skin-33days.yaml
+    name: termination-skin-33days
+  - file: termination-skin-all.yaml
+    name: termination-skin-all
+  - file: termination-tianmu.yaml
+    name: termination-tianmu
+metadata:
+  source: https://pvp.qq.com/web201706/newsdetail.shtml?tid=801291
+  game: 王者荣耀
+  time: '2026_5_20'
+  cost_id: sanliouqiyuanbi
+  cost_name: 三丽鸥祈愿币
+  amount: 6
+  per_cost_to_rmb: 1

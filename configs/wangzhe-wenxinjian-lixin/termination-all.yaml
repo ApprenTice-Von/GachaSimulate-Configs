@@ -1,0 +1,11 @@
+keep:
+  lixin_wenxinjian: 1
+finish:
+  first:
+    - when:
+        all:
+          - lixin_wenxinjian >= 1
+          - jianxinling >= 833
+      stop: skin obtained
+    - when: jianxinling >= 1831
+      stop: point exchange

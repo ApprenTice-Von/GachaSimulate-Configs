@@ -1,0 +1,20 @@
+id: wangzhe-zhenpinchuanshuo-nezha2
+name: 珍品传说·哪吒2
+description: 王者荣耀珍品传说哪吒2活动
+terminations:
+  - file: termination-skin.yaml
+    name: termination-skin
+  - file: termination-skin-33days.yaml
+    name: termination-skin-33days
+  - file: termination-skin-all.yaml
+    name: termination-skin-all
+  - file: termination-tianmu.yaml
+    name: termination-tianmu
+metadata:
+  source: https://pvp.qq.com/web201706/newsdetail.shtml?tid=800320
+  game: 王者荣耀
+  time: '2026_4_29'
+  cost_id: nezha2qiyuanbi
+  cost_name: 哪吒2祈愿币
+  amount: 6
+  per_cost_to_rmb: 1

@@ -1,0 +1,8 @@
+keep:
+  sunwukong_wuxiang: 1
+finish:
+  first:
+    - when: sunwukong_wuxiang >= 1
+      stop: skin obtained
+    - when: wuxiang_point >= 998
+      stop: point exchange

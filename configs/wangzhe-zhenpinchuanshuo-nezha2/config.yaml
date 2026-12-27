@@ -1,0 +1,158 @@
+schema_version: 3
+items:
+  - draw_count: 抽数
+  - nezha2duihuanbi: 哪吒2兑换币
+  - teshuhuizhangbaodijishu: 特殊徽章保底计数
+  - teshuhuizhang1: 特殊徽章1
+  - teshuhuizhang2: 特殊徽章2
+  - teshuhuizhang3: 特殊徽章3
+  - teshuhuizhang4: 特殊徽章4
+  - kai_donghailongwang_aoguang: 铠-东海龙王-敖光
+  - miyue_xihailongwang_aorun: 芈月-西海龙王-敖闰
+  - talangtongxintianmu: 踏浪同心天幕
+  - yijianhuiyoutianmu: 以毽会友天幕
+  - jifenduobaodiyongquan: 积分夺宝抵用券
+  - pifusuipian: 皮肤碎片
+  - weinizhaixingqinmidudaoju: 为你摘星亲密度道具
+  - gexingchuochuoyijianhuiyou: 个性戳戳以毽会友
+initial: change begin_pool
+every_draw: draw_count += 1
+pools:
+  - id: begin_pool
+    entries:
+      - probability: 0.001
+        do: kai_donghailongwang_aoguang += 1
+      - probability: 0.001
+        do: miyue_xihailongwang_aorun += 1
+      - probability: 0.001
+        do: talangtongxintianmu += 1
+      - probability: 0.001
+        do: yijianhuiyoutianmu += 1
+      - probability: 0.368
+        do: nezha2duihuanbi += 6
+      - probability: 0.19
+        do: nezha2duihuanbi += 16
+      - probability: 0.074
+        do: nezha2duihuanbi += 26
+      - probability: 0.002
+        do: nezha2duihuanbi += 66
+      - probability: 0.08
+        do: jifenduobaodiyongquan += 1
+      - probability: 0.08
+        do: pifusuipian += 6
+      - probability: 0.102
+        do: weinizhaixingqinmidudaoju += 2
+      - probability: 0.1
+        do: gexingchuochuoyijianhuiyou += 2
+  - id: teshuhuizhang1_pool
+    entries:
+      - probability: 1
+        do: teshuhuizhang1 += 1
+  - id: teshuhuizhang2_pool
+    entries:
+      - probability: 0.5
+        do: teshuhuizhang2 += 1
+      - probability: 0.5
+  - id: teshuhuizhang3_pool
+    entries:
+      - probability: 0.25
+        do: teshuhuizhang3 += 1
+      - probability: 0.75
+  - id: teshuhuizhang4_pool
+    entries:
+      - probability: 0.1
+        do: teshuhuizhang4 += 1
+      - probability: 0.9
+  - id: teshuhuizhang_pool
+    entries:
+      - probability: 0.32
+        do: nezha2duihuanbi += 28
+      - probability: 0.3
+        do: nezha2duihuanbi += 48
+      - probability: 0.34
+        do: nezha2duihuanbi += 88
+      - probability: 0.035
+        do: nezha2duihuanbi += 168
+      - probability: 0.005
+        do: nezha2duihuanbi += 198
+rules:
+  - id: teshuhuizhangbaodi
+    mode: per_draw
+    when: draw_count >= 1
+    do: teshuhuizhangbaodijishu += 1
+  - id: teshuhuizhang_gain
+    mode: per_draw
+    first:
+      - when:
+          all:
+            - teshuhuizhangbaodijishu < 10
+            - teshuhuizhang1 == 0
+            - teshuhuizhang2 == 0
+            - teshuhuizhang3 == 0
+            - teshuhuizhang4 == 0
+        do: draw teshuhuizhang1_pool
+      - when:
+          all:
+            - teshuhuizhangbaodijishu < 10
+            - teshuhuizhang1 == 1
+            - teshuhuizhang2 == 0
+            - teshuhuizhang3 == 0
+            - teshuhuizhang4 == 0
+        do: draw teshuhuizhang2_pool
+      - when:
+          all:
+            - teshuhuizhangbaodijishu < 10
+            - teshuhuizhang1 == 1
+            - teshuhuizhang2 == 1
+            - teshuhuizhang3 == 0
+            - teshuhuizhang4 == 0
+        do: draw teshuhuizhang3_pool
+      - when:
+          all:
+            - teshuhuizhangbaodijishu < 10
+            - teshuhuizhang1 == 1
+            - teshuhuizhang2 == 1
+            - teshuhuizhang3 == 1
+            - teshuhuizhang4 == 0
+        do: draw teshuhuizhang4_pool
+  - id: teshuhuizhangbaodi_execute
+    mode: per_draw
+    when: teshuhuizhangbaodijishu == 10
+    do:
+      - teshuhuizhang1 = 1
+      - teshuhuizhang2 = 1
+      - teshuhuizhang3 = 1
+      - teshuhuizhang4 = 1
+      - teshuhuizhangbaodijishu = 0
+  - id: teshuhuizhang_execute
+    mode: per_draw
+    when:
+      all:
+        - teshuhuizhang1 == 1
+        - teshuhuizhang2 == 1
+        - teshuhuizhang3 == 1
+        - teshuhuizhang4 == 1
+    do:
+      - teshuhuizhang1 = 0
+      - teshuhuizhang2 = 0
+      - teshuhuizhang3 = 0
+      - teshuhuizhang4 = 0
+      - teshuhuizhangbaodijishu = 0
+      - draw teshuhuizhang_pool
+resolve:
+  - item: kai_donghailongwang_aoguang
+    keep: 1
+    batch: 1
+    do: nezha2duihuanbi += 198
+  - item: miyue_xihailongwang_aorun
+    keep: 1
+    batch: 1
+    do: nezha2duihuanbi += 198
+  - item: talangtongxintianmu
+    keep: 1
+    batch: 1
+    do: nezha2duihuanbi += 168
+  - item: yijianhuiyoutianmu
+    keep: 1
+    batch: 1
+    do: nezha2duihuanbi += 168

@@ -1,0 +1,6 @@
+finish:
+  first:
+    - when: yao_daergouzhimeng >= 1
+      stop: 抽中皮肤
+    - when: sanliouduihuanbi >= 498
+      stop: 兑换币兑换

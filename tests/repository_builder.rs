@@ -47,10 +47,10 @@ fn write_valid_config(root: &Path, id: &str, terminations: &[(&str, &str)]) {
     fs::write(dir.join("manifest.yaml"), manifest).unwrap();
     fs::write(
         dir.join("config.yaml"),
-        "schema_version: 2\nitems:\n  - draw_count: Draws\n  - target: Target\npools:\n  - main:\n      - probability: 1\n        actions: target += 1\nevery_draw: draw_count += 1\n",
+        "schema_version: 3\nitems:\n  - draw_count: Draws\n  - target: Target\npools:\n  - id: main\n    entries:\n      - probability: 1\n        do: target += 1\nevery_draw: draw_count += 1\n",
     )
     .unwrap();
-    let term = "retained_items: []\ntermination_rule:\n  condition:\n    check: target >= 1\n    actions: terminate done\n";
+    let term = "finish: { when: target >= 1, stop: done }\n";
     for (file, _) in terminations {
         fs::write(dir.join(file), term).unwrap();
     }
@@ -152,7 +152,7 @@ fn builds_sorted_reproducible_archives_index_entries_and_diagnostics() {
     // Real compiler rejects broken termination YAML with diagnostic detail and preserves dist/.
     fs::write(
         root.join("configs/zeta/term_a.yaml"),
-        "retained_items: []\ntermination_rule:\n  condition:\n    check: missing >= 1\n    actions: terminate done\n",
+        "finish: { when: missing >= 1, stop: done }\n",
     )
     .unwrap();
     let error = build_repository(root).unwrap_err();
@@ -188,7 +188,7 @@ fn rejects_invalid_repository_inputs() {
         let temp = TempDir::new("missing-manifest");
         let dir = temp.path().join("configs/example");
         fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join("config.yaml"), "schema_version: 2\n").unwrap();
+        fs::write(dir.join("config.yaml"), "schema_version: 3\n").unwrap();
         let error = build_repository(temp.path()).unwrap_err();
         assert!(error.contains("manifest.yaml"));
     }

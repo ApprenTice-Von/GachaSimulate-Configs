@@ -1,0 +1,3 @@
+finish:
+  when: xinyuanjifeng >= 20000
+  stop: xinyuanjifeng over 20000

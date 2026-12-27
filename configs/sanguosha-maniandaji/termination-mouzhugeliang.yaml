@@ -1,0 +1,3 @@
+finish:
+  when: mou_zhugeliang >= 1
+  stop: obtained mou_zhugeliang

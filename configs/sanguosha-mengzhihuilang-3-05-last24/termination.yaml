@@ -1,0 +1,29 @@
+finish:
+  when:
+    all:
+      - fragment0 >= 1
+      - fragment1 >= 1
+      - fragment2 >= 1
+      - fragment3 >= 1
+      - fragment4 >= 1
+      - fragment5 >= 1
+      - fragment6 >= 1
+      - fragment7 >= 1
+      - fragment8 >= 1
+      - fragment9 >= 1
+      - fragment10 >= 1
+      - fragment11 >= 1
+      - fragment12 >= 1
+      - fragment13 >= 1
+      - fragment14 >= 1
+      - fragment15 >= 1
+      - fragment16 >= 1
+      - fragment17 >= 1
+      - fragment18 >= 1
+      - fragment19 >= 1
+      - fragment20 >= 1
+      - fragment21 >= 1
+      - fragment22 >= 1
+      - fragment23 >= 1
+      - fragment24 >= 1
+  stop: 集齐25种碎片
