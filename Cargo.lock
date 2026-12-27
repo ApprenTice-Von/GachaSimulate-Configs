@@ -112,7 +112,7 @@ dependencies = [
 [[package]]
 name = "gachasimulate-config"
 version = "0.1.0"
-source = "git+https://github.com/ApprenTice-Von/GachaSimulate.git?rev=616c669c2ecde0e50370db83a73530e547955ccc#616c669c2ecde0e50370db83a73530e547955ccc"
+source = "git+https://github.com/ApprenTice-Von/GachaSimulate.git?rev=5b94cfabbd2f69b3313d11e2e6235ef2ce9ad298#5b94cfabbd2f69b3313d11e2e6235ef2ce9ad298"
 dependencies = [
  "gachasimulate-types",
  "granit-parser",
@@ -132,7 +132,7 @@ dependencies = [
 [[package]]
 name = "gachasimulate-types"
 version = "0.1.0"
-source = "git+https://github.com/ApprenTice-Von/GachaSimulate.git?rev=616c669c2ecde0e50370db83a73530e547955ccc#616c669c2ecde0e50370db83a73530e547955ccc"
+source = "git+https://github.com/ApprenTice-Von/GachaSimulate.git?rev=5b94cfabbd2f69b3313d11e2e6235ef2ce9ad298#5b94cfabbd2f69b3313d11e2e6235ef2ce9ad298"
 dependencies = [
  "serde",
  "serde_json",
